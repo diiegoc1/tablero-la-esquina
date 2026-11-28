@@ -1,0 +1,146 @@
+:root {
+  --fondo: #f4f6f9;
+  --papel: #fff;
+  --tinta: #16202b;
+  --suave: #5d6c7b;
+  --linea: #dbe3eb;
+  --acento: #0f766e;
+}
+[data-tema="oscuro"] {
+  --fondo: #0e151c;
+  --papel: #16212b;
+  --tinta: #e6eef4;
+  --suave: #9db0c0;
+  --linea: #283846;
+  --acento: #2dd4bf;
+}
+* {
+  box-sizing: border-box;
+  [hidden] { display: none !important; }
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--tinta);
+}
+.barra {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 20px;
+  background: var(--papel);
+  border-bottom: 1px solid var(--linea);
+}
+.barra h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 20px;
+}
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.tarjeta {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 16px;
+  padding: 16px;
+}
+.tarjeta h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+#login {
+  max-width: 360px;
+  margin: 40px auto;
+  display: grid;
+  gap: 10px;
+}
+input,
+button {
+  font: inherit;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--linea);
+  background: var(--papel);
+  color: var(--tinta);
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.filtros {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.filtros label {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--suave);
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.kpi {
+  background: var(--papel);
+  border: 1px solid var(--linea);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.kpi span {
+  font-size: 13px;
+  color: var(--suave);
+}
+.kpi b {
+  display: block;
+  font-size: 24px;
+  margin: 2px 0;
+}
+.kpi small {
+  color: var(--suave);
+}
+.sube {
+  color: #15803d;
+}
+.baja {
+  color: #c2410c;
+}
+.dos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .dos {
+    grid-template-columns: 1fr;
+  }
+}
+#hallazgos li {
+  margin: 8px 0;
+  line-height: 1.5;
+}
+@media print {
+  .barra button,
+  .filtros,
+  #login {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .tarjeta,
+  .kpi {
+    break-inside: avoid;
+    border-color: #ccc;
+  }
+}
