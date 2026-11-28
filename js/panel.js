@@ -45,7 +45,7 @@ async function cargar() {
     hasta = $("#hasta").value;
   if (!desde || !hasta || desde > hasta) return;
   const dias = Math.round((new Date(hasta) - new Date(desde)) / 864e5) + 1;
-  const [r1, r2, r3, r4] = await Promise.all([
+  const [r1, r2, r3, r4,r5] = await Promise.all([
     db.rpc("ventas_diarias", { desde, hasta }),
     db.rpc("top_productos", { desde, hasta, limite: 10 }),
     db.rpc("por_dia_semana", { desde, hasta }),
@@ -53,8 +53,9 @@ async function cargar() {
       desde: sumarDias(desde, -dias),
       hasta: sumarDias(desde, -1),
     }),
+    db.rpc("abc_productos", { desde, hasta }),
   ]);
-  const error = r1.error || r2.error || r3.error || r4.error;
+  const error = r1.error || r2.error || r3.error || r4.error || r5.error;
   if (error) return alert("No se pudieron cargar los datos: " + error.message);
   if (!r1.data.length) return alert("No hay ventas en ese rango.");
   const diarias = r1.data.map((f) => ({
@@ -118,6 +119,9 @@ async function cargar() {
     top: r2.data,
     semana: r3.data,
   });
+
+
+  analisisABC(r5.data);
 }
 
 function hallazgos({ diarias, ventas, total, tendencia, top, semana }) {
@@ -169,4 +173,20 @@ function hallazgos({ diarias, ventas, total, tendencia, top, semana }) {
   lista.push(
     `Si la tendencia se mantiene, en los próximos 30 días se venderían unos ${pesos(proximos)}. Es una estimación con un margen amplio, no una promesa.`,
   );
+}
+
+
+function analisisABC(filas) {
+  const total = filas.reduce((a, f) => a + Number(f.ventas), 0);
+  const nombres = { A: "Clase A", B: "Clase B", C: "Clase C" };
+  const detalle = { A: "sostienen el negocio", B: "aportan en el medio", C: "mucho catálogo, poca venta" };
+  $("#abc").innerHTML = ["A", "B", "C"].map((k) => {
+    const grupo = filas.filter((f) => f.clase === k);
+    const venta = grupo.reduce((a, f) => a + Number(f.ventas), 0);
+    const pct = ((venta / total) * 100).toFixed(1).replace(".", ",");
+    return `<div class="kpi"><span>${nombres[k]}</span><b>${grupo.length} productos</b><small>${pct}% de las ventas · ${detalle[k]}</small></div>`;
+  }).join("");
+  const cantA = filas.filter((f) => f.clase === "A").length;
+  $("#abc-texto").textContent =
+    `Solo ${cantA} de ${filas.length} productos (${((cantA / filas.length) * 100).toFixed(0)}%) generan alrededor del 80% de las ventas.`;
 }

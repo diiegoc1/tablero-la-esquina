@@ -1,45 +1,62 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tablero · Almacén La Esquina</title>
-  <link rel="stylesheet" href="css/estilos.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-</head>
-<body>
-  <header class="barra">
-    <h1>📊 Almacén La Esquina</h1>
-    <button id="btn-tema" type="button" aria-label="Cambiar tema">🌙</button>
-    <button id="btn-salir" type="button" hidden>Salir</button>
-  </header>
-  <main>
-    <form id="login" class="tarjeta">
-      <h2>Entrá al tablero</h2>
-      <input id="email" type="email" placeholder="Email" required>
-      <input id="clave" type="password" placeholder="Clave" required>
-      <button>Entrar</button>
-      <p id="error-login" role="alert"></p>
-    </form>
-    <section id="tablero" hidden>
-      <div class="filtros">
-        <label>Desde <input id="desde" type="date"></label>
-        <label>Hasta <input id="hasta" type="date"></label>
-        <button id="btn-informe" type="button">🖨️ Informe</button>
-      </div>
-      <div class="kpis" id="kpis"></div>
-      <div class="tarjeta"><h2>Ventas por día y tendencia</h2><canvas id="g-dias" height="110"></canvas></div>
-      <div class="dos">
-        <div class="tarjeta"><h2>Los 10 productos que más venden</h2><canvas id="g-top" height="220"></canvas></div>
-        <div class="tarjeta"><h2>Promedio por día de la semana</h2><canvas id="g-semana" height="220"></canvas></div>
-      </div>
-      <div class="tarjeta"><h2>Lo que dicen los números</h2><ul id="hallazgos"></ul></div>
-    </section>
-  </main>
-  <script src="js/supabase.js"></script>
-  <script src="js/estadistica.js"></script>
-  <script src="js/graficos.js"></script>
-  <script src="js/panel.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tablero · Almacén La Esquina</title>
+    <link rel="stylesheet" href="css/estilos.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <header class="barra">
+      <h1>📊 Almacén La Esquina</h1>
+      <button id="btn-tema" type="button" aria-label="Cambiar tema">🌙</button>
+      <button id="btn-salir" type="button" hidden>Salir</button>
+    </header>
+    <main>
+      <form id="login" class="tarjeta">
+        <h2>Entrá al tablero</h2>
+        <input id="email" type="email" placeholder="Email" required />
+        <input id="clave" type="password" placeholder="Clave" required />
+        <button>Entrar</button>
+        <p id="error-login" role="alert"></p>
+      </form>
+      <section id="tablero" hidden>
+        <div class="filtros">
+          <label>Desde <input id="desde" type="date" /></label>
+          <label>Hasta <input id="hasta" type="date" /></label>
+          <button id="btn-informe" type="button">🖨️ Informe</button>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="tarjeta">
+          <h2>Ventas por día y tendencia</h2>
+          <canvas id="g-dias" height="110"></canvas>
+        </div>
+        <div class="dos">
+          <div class="tarjeta">
+            <h2>Los 10 productos que más venden</h2>
+            <canvas id="g-top" height="220"></canvas>
+          </div>
+          <div class="tarjeta">
+            <h2>Promedio por día de la semana</h2>
+            <canvas id="g-semana" height="220"></canvas>
+          </div>
+        </div>
+        <div class="tarjeta">
+          <h2>Lo que dicen los números</h2>
+          <ul id="hallazgos"></ul>
+        </div>
+        <div class="tarjeta">
+          <h2>Análisis ABC (Pareto)</h2>
+          <div class="kpis" id="abc"></div>
+          <p id="abc-texto"></p>
+        </div>
+      </section>
+    </main>
+    <script src="js/supabase.js"></script>
+    <script src="js/estadistica.js"></script>
+    <script src="js/graficos.js"></script>
+    <script src="js/panel.js"></script>
+  </body>
 </html>
