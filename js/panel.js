@@ -45,7 +45,7 @@ async function cargar() {
     hasta = $("#hasta").value;
   if (!desde || !hasta || desde > hasta) return;
   const dias = Math.round((new Date(hasta) - new Date(desde)) / 864e5) + 1;
-  const [r1, r2, r3, r4,r5] = await Promise.all([
+  const [r1, r2, r3, r4, r5, r6] = await Promise.all([
     db.rpc("ventas_diarias", { desde, hasta }),
     db.rpc("top_productos", { desde, hasta, limite: 10 }),
     db.rpc("por_dia_semana", { desde, hasta }),
@@ -54,8 +54,10 @@ async function cargar() {
       hasta: sumarDias(desde, -1),
     }),
     db.rpc("abc_productos", { desde, hasta }),
+    db.rpc("por_medio_pago", { desde, hasta }),
   ]);
-  const error = r1.error || r2.error || r3.error || r4.error || r5.error;
+  const error =
+    r1.error || r2.error || r3.error || r4.error || r5.error || r6.error;
   if (error) return alert("No se pudieron cargar los datos: " + error.message);
   if (!r1.data.length) return alert("No hay ventas en ese rango.");
   const diarias = r1.data.map((f) => ({
@@ -69,6 +71,16 @@ async function cargar() {
   const ganancia = diarias.reduce((a, f) => a + f.ganancia, 0);
   const anterior = r4.data.reduce((a, f) => a + Number(f.ventas), 0);
   const tendencia = regresion(ventas);
+  const pagos = r6.data.map((p) => ({
+    medio: p.medio,
+    ventas: Number(p.ventas),
+  }));
+  const totalPagos = pagos.reduce((a, p) => a + p.ventas, 0);
+  const electronico = pagos
+    .filter((p) => !/efectivo/i.test(p.medio))
+    .reduce((a, p) => a + p.ventas, 0);
+  const pctElectronico =
+    ((electronico / totalPagos) * 100).toFixed(1).replace(".", ",") + "%";
   const kpi = (titulo, valor, detalle, clase = "") =>
     `<div class="kpi"><span>${titulo}</span><b>${valor}</b><small class="${clase}">${detalle}</small></div>`;
   const cambio = anterior ? ((total - anterior) / anterior) * 100 : 0;
@@ -98,6 +110,11 @@ async function cargar() {
         pesos(mediana(ventas)) +
         " · desvío " +
         pesos(desvio(ventas)),
+    ) +
+    graficoTorta(
+      "g-pago",
+      pagos.map((p) => p.medio),
+      pagos.map((p) => p.ventas),
     );
   graficoDias(diarias, tendencia);
   graficoBarras(
@@ -120,8 +137,8 @@ async function cargar() {
     semana: r3.data,
   });
 
-
   analisisABC(r5.data);
+  graficoTorta("g-pago", pagos.map((p) => p.medio), pagos.map((p) => p.ventas));
 }
 
 function hallazgos({ diarias, ventas, total, tendencia, top, semana }) {
@@ -175,17 +192,22 @@ function hallazgos({ diarias, ventas, total, tendencia, top, semana }) {
   );
 }
 
-
 function analisisABC(filas) {
   const total = filas.reduce((a, f) => a + Number(f.ventas), 0);
   const nombres = { A: "Clase A", B: "Clase B", C: "Clase C" };
-  const detalle = { A: "sostienen el negocio", B: "aportan en el medio", C: "mucho catálogo, poca venta" };
-  $("#abc").innerHTML = ["A", "B", "C"].map((k) => {
-    const grupo = filas.filter((f) => f.clase === k);
-    const venta = grupo.reduce((a, f) => a + Number(f.ventas), 0);
-    const pct = ((venta / total) * 100).toFixed(1).replace(".", ",");
-    return `<div class="kpi"><span>${nombres[k]}</span><b>${grupo.length} productos</b><small>${pct}% de las ventas · ${detalle[k]}</small></div>`;
-  }).join("");
+  const detalle = {
+    A: "sostienen el negocio",
+    B: "aportan en el medio",
+    C: "mucho catálogo, poca venta",
+  };
+  $("#abc").innerHTML = ["A", "B", "C"]
+    .map((k) => {
+      const grupo = filas.filter((f) => f.clase === k);
+      const venta = grupo.reduce((a, f) => a + Number(f.ventas), 0);
+      const pct = ((venta / total) * 100).toFixed(1).replace(".", ",");
+      return `<div class="kpi"><span>${nombres[k]}</span><b>${grupo.length} productos</b><small>${pct}% de las ventas · ${detalle[k]}</small></div>`;
+    })
+    .join("");
   const cantA = filas.filter((f) => f.clase === "A").length;
   $("#abc-texto").textContent =
     `Solo ${cantA} de ${filas.length} productos (${((cantA / filas.length) * 100).toFixed(0)}%) generan alrededor del 80% de las ventas.`;

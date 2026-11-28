@@ -58,3 +58,18 @@ function graficoBarras(id, etiquetas, valores, horizontal = false) {
     },
   });
 }
+
+function graficoTorta(id, etiquetas, valores) {
+  const paleta = ["#0f766e", "#2563eb", "#d97706", "#7c3aed", "#db2777", "#64748b"];
+  const papel = getComputedStyle(document.documentElement).getPropertyValue("--papel").trim();
+  dibujar(id, {
+    type: "doughnut",
+    data: { labels: etiquetas, datasets: [{ data: valores, backgroundColor: paleta.slice(0, valores.length), borderColor: papel, borderWidth: 2 }] },
+    options: {
+      plugins: {
+        legend: { position: "bottom" },
+        tooltip: { callbacks: { label: (c) => ` ${c.label}: ${pesos(c.parsed)}` } },
+      },
+    },
+  });
+}
